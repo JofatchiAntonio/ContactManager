@@ -43,6 +43,16 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Categories owned by the user.
+     *
+     * @return HasMany<Category, $this>
+     */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    /**
      * Get the identifier that will be stored in the subject claim of the JWT.
      */
     public function getJWTIdentifier(): mixed
