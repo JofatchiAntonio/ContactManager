@@ -1,0 +1,32 @@
+<?php
+
+use App\Modules\Contacts\Http\Controllers\ContactController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Contacts Module Routes
+|--------------------------------------------------------------------------
+|
+| These routes are loaded automatically by the application bootstrap with
+| the "api" middleware group and the "/api" prefix already applied, so
+| every endpoint below is available under "/api/contacts".
+|
+*/
+
+Route::middleware('auth:api')->group(function () {
+    Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
+    Route::post('contacts', [ContactController::class, 'store'])->name('contacts.store');
+
+    Route::get('contacts/{id}', [ContactController::class, 'show'])
+        ->whereNumber('id')
+        ->name('contacts.show');
+
+    Route::match(['put', 'patch'], 'contacts/{id}', [ContactController::class, 'update'])
+        ->whereNumber('id')
+        ->name('contacts.update');
+
+    Route::delete('contacts/{id}', [ContactController::class, 'destroy'])
+        ->whereNumber('id')
+        ->name('contacts.destroy');
+});
