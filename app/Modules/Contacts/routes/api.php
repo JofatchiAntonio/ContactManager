@@ -19,6 +19,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('contacts', [ContactController::class, 'store'])->name('contacts.store');
 
     Route::get('contacts/favorites', [ContactController::class, 'favorites'])->name('contacts.favorites');
+    Route::get('contacts/trash', [ContactController::class, 'trash'])->name('contacts.trash');
 
     Route::patch('contacts/{id}/favorite', [ContactController::class, 'favorite'])
         ->whereNumber('id')
@@ -27,6 +28,14 @@ Route::middleware('auth:api')->group(function () {
     Route::delete('contacts/{id}/favorite', [ContactController::class, 'unfavorite'])
         ->whereNumber('id')
         ->name('contacts.unfavorite');
+
+    Route::patch('contacts/{id}/restore', [ContactController::class, 'restore'])
+        ->whereNumber('id')
+        ->name('contacts.restore');
+
+    Route::delete('contacts/{id}/force-delete', [ContactController::class, 'forceDelete'])
+        ->whereNumber('id')
+        ->name('contacts.force-delete');
 
     Route::get('contacts/{id}', [ContactController::class, 'show'])
         ->whereNumber('id')

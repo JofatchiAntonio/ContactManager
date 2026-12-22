@@ -61,6 +61,34 @@ class ContactController extends Controller
     }
 
     /**
+     * List the authenticated user's soft-deleted contacts (trash).
+     */
+    public function trash(IndexContactRequest $request): AnonymousResourceCollection
+    {
+        $contacts = $this->contactService->trashFor(
+            $request->user('api'),
+            $request->validated(),
+        );
+
+        return ContactResource::collection($contacts);
+    }
+
+    /**
+     * Restore a soft-deleted contact owned by the authenticated user.
+     */
+    public function restore(Request $request, int $id): JsonResponse
+    {
+        $contact = $this->contactService->findTrashedFor($request->user('api'), $id);
+
+        $contact = $this->contactService->restore($contact);
+
+        return response()->json([
+            'message' => 'Contacto restaurado com sucesso.',
+            'data' => ContactResource::make($contact),
+        ]);
+    }
+
+    /**
      * Show a single contact owned by the authenticated user.
      */
     public function show(Request $request, int $id): JsonResponse
@@ -118,7 +146,21 @@ class ContactController extends Controller
     }
 
     /**
-     * Delete a contact owned by the authenticated user.
+     * Permanently delete a soft-deleted contact owned by the authenticated user.
+     */
+    public function forceDelete(Request $request, int $id): JsonResponse
+    {
+        $contact = $this->contactService->findTrashedFor($request->user('api'), $id);
+
+        $this->contactService->forceDelete($contact);
+
+        return response()->json([
+            'message' => 'Contacto eliminado definitivamente com sucesso.',
+        ]);
+    }
+
+    /**
+     * Delete a contact owned by the authenticated user (soft delete).
      */
     public function destroy(Request $request, int $id): JsonResponse
     {

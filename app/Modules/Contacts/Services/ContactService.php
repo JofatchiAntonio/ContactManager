@@ -34,15 +34,29 @@ class ContactService
      */
     public function listFor(User $user, array $filters = []): LengthAwarePaginator
     {
-        $query = $user->contacts();
+        return $this->paginateContacts($user->contacts(), $filters);
+    }
 
+    /**
+     * List the soft-deleted contacts owned by the given user.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function trashFor(User $user, array $filters = []): LengthAwarePaginator
+    {
+        return $this->paginateContacts($user->contacts()->onlyTrashed(), $filters);
+    }
+
+    /**
+     * Apply search, filters, sorting and pagination to the given contact query.
+     */
+    private function paginateContacts($query, array $filters): LengthAwarePaginator
+    {
         $this->applySearch($query, $filters['search'] ?? null);
         $this->applyFilters($query, $filters);
         $this->applySorting($query, $filters['sort_by'] ?? null, $filters['sort_order'] ?? null);
 
-        $perPage = $this->resolvePerPage($filters['per_page'] ?? null);
-
-        return $query->paginate($perPage);
+        return $query->paginate($this->resolvePerPage($filters['per_page'] ?? null));
     }
 
     /**
@@ -157,6 +171,16 @@ class ContactService
     }
 
     /**
+     * Find a soft-deleted contact owned by the given user.
+     *
+     * @throws ModelNotFoundException
+     */
+    public function findTrashedFor(User $user, int $id): Contact
+    {
+        return $user->contacts()->onlyTrashed()->findOrFail($id);
+    }
+
+    /**
      * Update the given contact.
      *
      * @param  array<string, mixed>  $data
@@ -169,10 +193,29 @@ class ContactService
     }
 
     /**
-     * Delete the given contact.
+     * Delete the given contact (soft delete: fills deleted_at).
      */
     public function delete(Contact $contact): void
     {
         $contact->delete();
+    }
+
+    /**
+     * Restore a soft-deleted contact.
+     */
+    public function restore(Contact $contact): Contact
+    {
+        $contact->restore();
+
+        return $contact->refresh();
+    }
+
+    /**
+     * Permanently delete a soft-deleted contact (cascades to phones,
+     * addresses and category associations).
+     */
+    public function forceDelete(Contact $contact): void
+    {
+        $contact->forceDelete();
     }
 }

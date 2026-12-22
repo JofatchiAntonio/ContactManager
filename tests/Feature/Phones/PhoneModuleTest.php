@@ -246,14 +246,24 @@ class PhoneModuleTest extends TestCase
             ->assertJsonCount(0, 'data');
     }
 
-    public function test_deleting_a_contact_deletes_its_phones(): void
+    public function test_soft_deleting_a_contact_keeps_its_phones_until_force_delete(): void
     {
         $user = User::factory()->create();
         $contact = Contact::factory()->for($user)->create();
         $phones = Phone::factory()->count(2)->for($contact)->create();
+        $headers = $this->authHeaders($user);
 
-        $this->deleteJson("/api/contacts/{$contact->id}", [], $this->authHeaders($user))
-            ->assertOk();
+        // Soft delete keeps the phone rows (hidden through the trashed contact).
+        $this->deleteJson("/api/contacts/{$contact->id}", [], $headers)->assertOk();
+
+        foreach ($phones as $phone) {
+            $this->assertDatabaseHas('phones', ['id' => $phone->id]);
+        }
+
+        $this->getJson("/api/phones/{$phones->first()->id}", $headers)->assertNotFound();
+
+        // Force delete removes them permanently.
+        $this->deleteJson("/api/contacts/{$contact->id}/force-delete", [], $headers)->assertOk();
 
         foreach ($phones as $phone) {
             $this->assertDatabaseMissing('phones', ['id' => $phone->id]);

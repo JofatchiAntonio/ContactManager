@@ -256,15 +256,26 @@ class CategoryModuleTest extends TestCase
         $this->assertCount(1, $work->fresh()->contacts);
     }
 
-    public function test_deleting_a_contact_removes_its_category_associations(): void
+    public function test_soft_deleting_a_contact_keeps_category_associations_until_force_delete(): void
     {
         $user = User::factory()->create();
         $contact = Contact::factory()->for($user)->create();
         $category = Category::factory()->for($user)->create();
         $category->contacts()->attach($contact);
+        $headers = $this->authHeaders($user);
 
-        $this->deleteJson("/api/contacts/{$contact->id}", [], $this->authHeaders($user))
-            ->assertOk();
+        // Soft delete keeps the association but the contact is hidden everywhere.
+        $this->deleteJson("/api/contacts/{$contact->id}", [], $headers)->assertOk();
+
+        $this->assertDatabaseHas('category_contact', ['contact_id' => $contact->id]);
+        $this->assertCount(0, $category->fresh()->contacts);
+
+        $this->getJson("/api/categories/{$category->id}/contacts", $headers)
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        // Force delete removes the association permanently; the category is kept.
+        $this->deleteJson("/api/contacts/{$contact->id}/force-delete", [], $headers)->assertOk();
 
         $this->assertDatabaseMissing('category_contact', ['contact_id' => $contact->id]);
         $this->assertDatabaseHas('categories', ['id' => $category->id]);

@@ -216,7 +216,9 @@ class ContactModuleTest extends TestCase
             ->assertOk()
             ->assertJsonPath('message', 'Contacto eliminado com sucesso.');
 
-        $this->assertDatabaseMissing('contacts', ['id' => $contact->id]);
+        // Soft delete: the row is kept with deleted_at filled.
+        $this->assertSoftDeleted('contacts', ['id' => $contact->id]);
+        $this->assertNotNull(Contact::withTrashed()->find($contact->id)->deleted_at);
 
         $this->getJson("/api/contacts/{$contact->id}", $headers)->assertNotFound();
     }
