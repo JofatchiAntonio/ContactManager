@@ -25,6 +25,7 @@ class ContactResource extends JsonResource
             'phone' => $this->phone,
             'company' => $this->company,
             'notes' => $this->notes,
+            'is_favorite' => (bool) $this->is_favorite,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

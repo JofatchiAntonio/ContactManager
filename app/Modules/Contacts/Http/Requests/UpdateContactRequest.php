@@ -27,6 +27,7 @@ class UpdateContactRequest extends FormRequest
             'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
             'company' => ['sometimes', 'nullable', 'string', 'max:255'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'is_favorite' => ['sometimes', 'boolean'],
         ];
     }
 

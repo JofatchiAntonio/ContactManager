@@ -3,6 +3,7 @@
 namespace App\Modules\Contacts\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Contacts\Http\Requests\IndexContactRequest;
 use App\Modules\Contacts\Http\Requests\StoreContactRequest;
 use App\Modules\Contacts\Http\Requests\UpdateContactRequest;
 use App\Modules\Contacts\Http\Resources\ContactResource;
@@ -18,11 +19,14 @@ class ContactController extends Controller
     ) {}
 
     /**
-     * List the authenticated user's contacts (paginated).
+     * List the authenticated user's contacts (search, filters, sorting and pagination).
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(IndexContactRequest $request): AnonymousResourceCollection
     {
-        $contacts = $this->contactService->listFor($request->user('api'));
+        $contacts = $this->contactService->listFor(
+            $request->user('api'),
+            $request->validated(),
+        );
 
         return ContactResource::collection($contacts);
     }

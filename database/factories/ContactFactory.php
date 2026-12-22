@@ -32,6 +32,7 @@ class ContactFactory extends Factory
             'phone' => fake()->numerify('9## ### ###'),
             'company' => fake()->company(),
             'notes' => fake()->optional()->sentence(),
+            'is_favorite' => false,
         ];
     }
 }

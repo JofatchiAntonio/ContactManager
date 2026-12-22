@@ -27,6 +27,7 @@ class StoreContactRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:30'],
             'company' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'is_favorite' => ['sometimes', 'boolean'],
         ];
     }
 
