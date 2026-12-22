@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             __DIR__.'/../app/Modules/Contacts/routes/api.php',
             __DIR__.'/../app/Modules/Phones/routes/api.php',
             __DIR__.'/../app/Modules/Categories/routes/api.php',
+            __DIR__.'/../app/Modules/Addresses/routes/api.php',
         ],
         commands: __DIR__.'/../routes/console.php',
         health: '/up',

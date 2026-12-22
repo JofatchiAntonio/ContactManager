@@ -37,6 +37,16 @@ class Contact extends Model
     }
 
     /**
+     * Addresses associated with the contact.
+     *
+     * @return HasMany<Address, $this>
+     */
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class);
+    }
+
+    /**
      * Categories the contact belongs to.
      *
      * @return BelongsToMany<Category, $this>
