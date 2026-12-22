@@ -18,6 +18,16 @@ Route::middleware('auth:api')->group(function () {
     Route::get('contacts', [ContactController::class, 'index'])->name('contacts.index');
     Route::post('contacts', [ContactController::class, 'store'])->name('contacts.store');
 
+    Route::get('contacts/favorites', [ContactController::class, 'favorites'])->name('contacts.favorites');
+
+    Route::patch('contacts/{id}/favorite', [ContactController::class, 'favorite'])
+        ->whereNumber('id')
+        ->name('contacts.favorite');
+
+    Route::delete('contacts/{id}/favorite', [ContactController::class, 'unfavorite'])
+        ->whereNumber('id')
+        ->name('contacts.unfavorite');
+
     Route::get('contacts/{id}', [ContactController::class, 'show'])
         ->whereNumber('id')
         ->name('contacts.show');

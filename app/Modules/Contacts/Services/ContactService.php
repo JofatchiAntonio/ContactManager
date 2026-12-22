@@ -116,6 +116,27 @@ class ContactService
     }
 
     /**
+     * List the favourite contacts owned by the given user.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function favoritesFor(User $user, array $filters = []): LengthAwarePaginator
+    {
+        return $this->listFor($user, [...$filters, 'is_favorite' => true]);
+    }
+
+    /**
+     * Mark or unmark the given contact as favourite.
+     */
+    public function setFavorite(Contact $contact, bool $isFavorite): Contact
+    {
+        $contact->is_favorite = $isFavorite;
+        $contact->save();
+
+        return $contact->refresh();
+    }
+
+    /**
      * Create a new contact for the given user.
      *
      * @param  array{name: string, email?: string|null, phone?: string|null, company?: string|null, notes?: string|null, is_favorite?: bool}  $data

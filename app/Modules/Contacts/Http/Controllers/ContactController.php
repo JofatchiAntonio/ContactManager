@@ -32,6 +32,19 @@ class ContactController extends Controller
     }
 
     /**
+     * List the authenticated user's favourite contacts.
+     */
+    public function favorites(IndexContactRequest $request): AnonymousResourceCollection
+    {
+        $contacts = $this->contactService->favoritesFor(
+            $request->user('api'),
+            $request->validated(),
+        );
+
+        return ContactResource::collection($contacts);
+    }
+
+    /**
      * Store a new contact for the authenticated user.
      */
     public function store(StoreContactRequest $request): JsonResponse
@@ -71,6 +84,36 @@ class ContactController extends Controller
         return response()->json([
             'message' => 'Contacto atualizado com sucesso.',
             'data' => ContactResource::make($contact),
+        ]);
+    }
+
+    /**
+     * Mark a contact owned by the authenticated user as favourite.
+     */
+    public function favorite(Request $request, int $id): JsonResponse
+    {
+        $contact = $this->contactService->findFor($request->user('api'), $id);
+
+        $contact = $this->contactService->setFavorite($contact, true);
+
+        return response()->json([
+            'message' => 'Contacto adicionado aos favoritos.',
+            'is_favorite' => $contact->is_favorite,
+        ]);
+    }
+
+    /**
+     * Remove a contact owned by the authenticated user from the favourites.
+     */
+    public function unfavorite(Request $request, int $id): JsonResponse
+    {
+        $contact = $this->contactService->findFor($request->user('api'), $id);
+
+        $contact = $this->contactService->setFavorite($contact, false);
+
+        return response()->json([
+            'message' => 'Contacto removido dos favoritos.',
+            'is_favorite' => $contact->is_favorite,
         ]);
     }
 
